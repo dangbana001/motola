@@ -1,0 +1,297 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<title>Be My Valentine 💘</title>
+<meta name="viewport" content="width=device-width, initial-scale=1" />
+
+<!-- Romantic Google Font -->
+<link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@300;500;600&display=swap" rel="stylesheet">
+
+<style>
+:root {
+  --pink: #ff5fa2;
+  --green: #1db954;
+  --red: #ff4d4d;
+}
+
+* {
+  box-sizing: border-box;
+}
+
+body {
+  margin: 0;
+  font-family: 'Poppins', sans-serif;
+  background: linear-gradient(135deg, #ffe4f1, #fff);
+  height: 100vh;
+  overflow: hidden;
+}
+
+.app {
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  align-items: center;
+  text-align: center;
+  height: 100%;
+  padding: 1rem;
+  z-index: 1;
+  position: relative;
+}
+
+img {
+  width: 220px;
+  max-width: 80%;
+  margin-bottom: 1rem;
+  animation: float 3s ease-in-out infinite;
+}
+
+h1 {
+  font-size: 1.8rem;
+  margin-bottom: 1rem;
+}
+
+.buttons {
+  display: flex;
+  gap: 1rem;
+}
+
+button {
+  padding: 0.7rem 1.6rem;
+  border-radius: 999px;
+  border: none;
+  font-size: 1rem;
+  font-weight: 600;
+  color: white;
+  cursor: pointer;
+  transition: 0.2s ease;
+  box-shadow: 0 8px 20px rgba(0,0,0,0.2);
+}
+
+button:hover {
+  transform: scale(1.1);
+}
+
+.yes { background: var(--green); }
+.no { background: var(--red); }
+
+.yay {
+  font-size: 3rem;
+  font-weight: bold;
+  color: var(--pink);
+  animation: pop 0.6s ease forwards;
+}
+
+/* Floating Love Letter Box */
+.love-box {
+  position: fixed;
+  bottom: -100%;
+  left: 50%;
+  transform: translateX(-50%);
+  width: 90%;
+  max-width: 500px;
+  padding: 2rem;
+  border-radius: 25px;
+  background: rgba(255, 255, 255, 0.25);
+  backdrop-filter: blur(15px);
+  box-shadow: 0 20px 40px rgba(0,0,0,0.25);
+  animation: floatUp 1.2s ease forwards;
+  z-index: 5;
+}
+
+.love-box h2 {
+  font-family: 'Great Vibes', cursive;
+  font-size: 2.5rem;
+  color: var(--pink);
+  margin-bottom: 1rem;
+}
+
+.love-text {
+  font-size: 1rem;
+  line-height: 1.6;
+  white-space: pre-wrap;
+}
+
+.cursor {
+  display: inline-block;
+  width: 2px;
+  background: #333;
+  animation: blink 0.8s infinite;
+}
+
+.bg-video {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  object-fit: cover;
+  z-index: -2;
+}
+
+.overlay {
+  position: fixed;
+  inset: 0;
+  background: linear-gradient(
+    rgba(255, 240, 246, 0.85),
+    rgba(255, 240, 246, 0.65)
+  );
+  z-index: -1;
+}
+
+/* Keep app content above video */
+.app {
+  position: relative;
+  z-index: 1;
+}
+
+
+/* Animations */
+@keyframes float {
+  0%,100% { transform: translateY(0); }
+  50% { transform: translateY(-10px); }
+}
+
+@keyframes pop {
+  0% { transform: scale(0); }
+  100% { transform: scale(1); }
+}
+
+@keyframes floatUp {
+  to { bottom: 10%; }
+}
+
+@keyframes blink {
+  50% { opacity: 0; }
+}
+
+</style>
+</head>
+
+<body>
+
+<main id="app" class="app"></main>
+
+
+<!-- Background Video -->
+    <video class="bg-video" autoplay muted loop playsinline>
+    <source src="your-video.mp4" type="video/mp4" />
+    </video>
+
+    <!-- Overlay for readability -->
+    <div class="overlay"></div>
+
+
+<audio id="clickSound" src="https://assets.mixkit.co/active_storage/sfx/2568/2568-preview.mp3"></audio>
+<audio id="successSound" src="https://assets.mixkit.co/active_storage/sfx/2020/2020-preview.mp3"></audio>
+
+<script>
+const LOVE_LETTER = `
+My Sweet Omotolani 💖,
+
+From the very first moment you smiled at me, something in my world changed forever. Everything became softer, warmer, brighter — just because of you. You are my calm in the middle of chaos, my joy in the smallest moments, and the most beautiful part of my every single day.
+
+Loving you isn’t just a choice — it’s the easiest, most natural thing my heart has ever done. You are my peace, my happiness, my answered prayer, and my favorite notification in the whole world. With you, life feels complete.
+
+I will choose you today, tomorrow, and every day after that. Always and forever, my love.
+
+Forever yours,
+With all my heart 💕
+`;
+
+const IMAGES = {
+  ask: "https://media.tenor.com/VIChDQ6ejRQAAAAj/jumping-bear-hearts-no-png.gif",
+  yay: "https://media.tenor.com/f1xnRxTRxLAAAAAj/bears-with-kisses-bg.gif",
+};
+
+let noClicks = 0;
+let isValentine = false;
+
+const app = document.getElementById("app");
+const clickSound = document.getElementById("clickSound");
+const successSound = document.getElementById("successSound");
+
+function play(sound){
+  sound.currentTime = 0;
+  sound.play();
+}
+
+function create(tag, className, text){
+  const el = document.createElement(tag);
+  if(className) el.className = className;
+  if(text) el.textContent = text;
+  return el;
+}
+
+function typeWriter(element, text, speed = 40){
+  let i = 0;
+  const cursor = document.createElement("span");
+  cursor.className = "cursor";
+  element.appendChild(cursor);
+
+  function type(){
+    if(i < text.length){
+      cursor.insertAdjacentText("beforebegin", text.charAt(i));
+      i++;
+      setTimeout(type, speed);
+    }
+  }
+  type();
+}
+
+function showLoveLetter(){
+  const box = create("div","love-box");
+  const title = create("h2", null, "A Letter For You 💌");
+  const text = create("div","love-text");
+
+  box.append(title, text);
+  document.body.appendChild(box);
+
+  typeWriter(text, LOVE_LETTER);
+}
+
+function render(){
+  app.innerHTML = "";
+
+  if(!isValentine){
+    const img = create("img");
+    img.src = IMAGES.ask;
+
+    const title = create("h1", null, "Will you be my Valentine? 💘");
+
+    const buttons = create("div","buttons");
+
+    const yesBtn = create("button","yes","Yes");
+    yesBtn.style.fontSize = `${16 + noClicks * 8}px`;
+    yesBtn.onclick = ()=>{
+      play(successSound);
+      isValentine = true;
+      render();
+      setTimeout(showLoveLetter, 800);
+    };
+
+    const noBtn = create("button","no","No");
+    noBtn.onclick = ()=>{
+      play(clickSound);
+      noClicks++;
+      render();
+    };
+
+    buttons.append(yesBtn,noBtn);
+    app.append(img,title,buttons);
+
+  } else {
+    const img = create("img");
+    img.src = IMAGES.yay;
+
+    const yay = create("div","yay","Yay!!! 💖🎉");
+
+    app.append(img,yay);
+  }
+}
+
+render();
+</script>
+
+</body>
+</html>
